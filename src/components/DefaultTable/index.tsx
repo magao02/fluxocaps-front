@@ -61,7 +61,14 @@ export default function DefaultTable({
 
     switch (columnKey) {
       case "price":
-        return <p className="text-sm">R${cellValue.toFixed(2)}</p>;
+        return (
+          <p className="text-sm">
+            {cellValue.toLocaleString("pt-BR", {
+              style: "currency",
+              currency: "BRL",
+            })}
+          </p>
+        );
       case "status":
         return (
           <Chip
