@@ -33,7 +33,7 @@ export default function ProductFilterForm() {
           onChange={(e) => setNome(e.target.value)}
         />
       </div>
-      <CreateModal Form={ProductCreateForm} label="novo produto" />
+      <CreateModal ModalComponent={ProductCreateForm} label="novo produto" />
     </div>
   );
 }

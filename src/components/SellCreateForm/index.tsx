@@ -21,6 +21,7 @@ import { Product } from "../../../types/product";
 
 import { getProducts } from "@/actions/product/getProducts";
 import { sellSchema } from "@/schemas/sell.schema";
+import { createSell } from "@/actions/sell/createSell";
 
 type SellFormData = z.infer<typeof sellSchema>;
 
@@ -138,23 +139,14 @@ export default function SellForm({
         (acc, product) => acc + product.price * product.quantity,
         0,
       );
-      const datap = {
+
+      await createSell({
         ...data,
         price: totalPrice,
         products,
         deliveryStatus: "",
         deliveryTracking: "",
-      };
-
-      console.log("Dados da venda:", datap);
-
-      // await createSell({
-      //   ...data,
-      //   price: totalPrice,
-      //   products,
-      //   deliveryStatus: "",
-      //   deliveryTracking: "",
-      // });
+      });
 
       toast.success("Venda criada com sucesso!");
       reset();
