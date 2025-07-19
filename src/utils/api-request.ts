@@ -12,7 +12,7 @@ type ApiRequestSuccess<T> = {
 
 export type ApiRequest<T> = ApiRequestError | ApiRequestSuccess<T>;
 
-export const apiUrl = process.env.API_URL || 'http://localhost:3001';
+export const apiUrl = process.env.API_URL || "http://localhost:4444/api/v1";
 
 export async function apiRequest<T>(
   path: string,
@@ -27,7 +27,7 @@ export async function apiRequest<T>(
     if (!res.ok) {
       const errors = Array.isArray(json?.message)
         ? json.message
-        : [json?.message || 'Erro inesperado'];
+        : [json?.message || "Erro inesperado"];
 
       return {
         errors,
@@ -45,7 +45,7 @@ export async function apiRequest<T>(
     console.log(err);
 
     return {
-      errors: ['Falha ao conectar-se ao servidor'],
+      errors: ["Falha ao conectar-se ao servidor"],
       success: false,
       status: 500,
     };

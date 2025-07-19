@@ -31,7 +31,7 @@ export async function loginAction(state: LoginActionState, formData: FormData) {
     };
   }
 
-  const loginResponse = await apiRequest<{ accessToken: string }>(
+  const loginResponse = await apiRequest<{ access_token: string }>(
     "/auth/login",
     {
       method: "POST",
@@ -49,6 +49,6 @@ export async function loginAction(state: LoginActionState, formData: FormData) {
     };
   }
 
-  await createLoginSession(loginResponse.data.accessToken);
-  redirect("/dashboards");
+  await createLoginSession(loginResponse.data.access_token);
+  redirect("/vendas");
 }

@@ -9,6 +9,7 @@ import DefaultTable from "@/components/DefaultTable";
 import { useFiltroProductStore } from "@/stores/productsFilters-store";
 import { useProductsRefreshStore } from "@/stores/productRefresh-store";
 import { getProducts } from "@/actions/product/getProducts";
+import { deleteProduct } from "@/actions/product/deleteProduct.action";
 const columns = [
   { name: "NOME", uid: "name" },
   { name: "PREÇO", uid: "price" },
@@ -45,6 +46,26 @@ export default function ProductTable() {
     fetch();
   }, [filtros, refresh]);
 
+  const onDelete = async (productId: string) => {
+    try {
+      const success = await deleteProduct(productId);
+
+      if (success) {
+        toast.success("Produto deletado com sucesso!");
+        setDados((prev) => prev.filter((item) => item.id !== productId));
+      } else {
+        toast.error("Erro ao deletar produto. Tente novamente.");
+      }
+    } catch {
+      toast.error("Erro ao deletar produto. Tente novamente.");
+    }
+  };
+
+  const onEdit = (product: Product) => {
+    // Implement edit functionality here
+    console.log("Edit product:", product);
+  };
+
   if (loading) return <p>Carregando...</p>;
 
   return (
@@ -52,6 +73,7 @@ export default function ProductTable() {
       columns={columns}
       emptyContent="Sem produtos para mostrar."
       items={dados}
+      onDelete={onDelete}
     />
   );
 }

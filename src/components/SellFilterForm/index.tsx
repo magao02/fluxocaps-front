@@ -1,58 +1,78 @@
 "use client";
 
+import { Input } from "@heroui/input";
+import { DateRangePicker } from "@heroui/date-picker";
+import {
+  CalendarDate,
+  CalendarDateTime,
+  ZonedDateTime,
+} from "@internationalized/date";
+import { RangeValue } from "@heroui/calendar";
+import { Search } from "lucide-react";
+import { useState } from "react";
+
+import CreateModal from "../CreateModal";
+import SellCreateForm from "../SellCreateForm";
+
 import { useFiltroStore } from "@/stores/sellsFilters-store";
+const teste = [
+  {
+    id: "10",
+    name: "Carregando...",
+    price: 0,
+  },
+  {
+    id: "22",
+    name: "Carregando...",
+    price: 20,
+  },
+];
 
 export default function SellFilterForm() {
-  const { filtros, setFiltros, resetFiltros } = useFiltroStore();
+  const { filtros, setFiltros } = useFiltroStore();
+  const [nome, setNome] = useState(filtros.nome);
+
+  const setPeriod = (
+    value:
+      | RangeValue<CalendarDate | CalendarDateTime | ZonedDateTime>
+      | undefined
+      | null,
+  ) => {
+    setFiltros({
+      datamin: value?.start?.toString() || "",
+      datamax: value?.end?.toString() || "",
+    });
+  };
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 p-4 bg-gray-100 rounded-lg">
-      <div className="flex flex-col">
-        <label className="text-sm font-semibold" htmlFor="nome">
-          Nome
-        </label>
-        <input
-          className="border border-gray-300 rounded p-2"
+    <div className="flex flex-col md:flex-row gap-4 p-4  rounded-lg">
+      <div className="flex max-w-wl flex-col">
+        <Input
+          aria-label="Nome do cliente"
+          className=" border-gray-300  max-w-xl flex flex-wrap md:flex-nowrap gap-4"
+          endContent={
+            <Search
+              className="text-gray-500 cursor-pointer hover:text-gray-700 transition-colors"
+              onClick={() => {
+                setFiltros({ nome });
+              }}
+            />
+          }
           id="nome"
-          placeholder="Buscar por nome"
+          label="Nome do cliente"
           type="text"
-          value={filtros.nome}
-          onChange={(e) => setFiltros({ nome: e.target.value })}
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
         />
       </div>
-
-      <div className="flex flex-col">
-        <label className="text-sm font-semibold" htmlFor="datamin">
-          Data mínima
-        </label>
-        <input
-          className="border border-gray-300 rounded p-2"
-          id="datamin"
-          type="date"
-          value={filtros.datamin}
-          onChange={(e) => setFiltros({ datamin: e.target.value })}
-        />
-      </div>
-
-      <div className="flex flex-col">
-        <label className="text-sm font-semibold" htmlFor="datamax">
-          Data máxima
-        </label>
-        <input
-          className="border border-gray-300 rounded p-2"
-          id="datamax"
-          type="date"
-          value={filtros.datamax}
-          onChange={(e) => setFiltros({ datamax: e.target.value })}
-        />
-      </div>
-
-      <button
-        className="self-end md:self-auto mt-2 md:mt-6 px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-        onClick={resetFiltros}
-      >
-        Limpar filtros
-      </button>
+      <DateRangePicker
+        aria-label="Período da venda"
+        className="max-w-xs"
+        description="Selecione o período da venda"
+        label="Período da venda"
+        onChange={(value) => setPeriod(value)}
+      />
+      <CreateModal ModalComponent={SellCreateForm} label="Nova venda" />
     </div>
   );
 }

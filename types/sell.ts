@@ -1,13 +1,22 @@
+import { Product } from "./product";
+
 export type Sell = {
-  id: number;
-  name: string;
+  id: string;
+  client: string;
   price: number;
-  date: string;
+  date: Date;
+  products: Product[];
+  paymentMethod: string;
+  paymentStatus: string;
+  deliveryStatus: string;
+  deliveryDate: Date;
+  deliveryAddress: string;
+  deliveryTracking: string;
   status: Status;
 };
 
 export enum Status {
-  completed = "completed",
-  canceled = "canceled",
-  pending = "pending",
+  completed = "finalizado",
+  canceled = "cancelado",
+  pending = "pendente",
 }

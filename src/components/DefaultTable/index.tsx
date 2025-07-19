@@ -21,6 +21,9 @@ export interface DefaultTableProps {
   items: any[];
   columns: Column[];
   emptyContent?: string;
+  onView?: (item: any) => void;
+  onEdit?: (item: any) => void;
+  onDelete?: (item: any) => void;
 }
 
 const statusColorMap = {
@@ -28,31 +31,48 @@ const statusColorMap = {
   canceled: "danger",
   pending: "warning",
 };
+const testeStatus = {
+  completed: "finalizado",
+  canceled: "cancelado",
+  pending: "pendente",
+};
 
 export default function DefaultTable({
   items,
   columns,
   emptyContent,
+  onView,
+  onEdit,
+  onDelete,
 }: DefaultTableProps) {
   const renderCell = React.useCallback((item: any, columnKey: any) => {
     if (columnKey === "actions") {
       return (
         <div className="relative flex items-end gap-2">
-          <Tooltip content="Details">
-            <span className="text-lg text-default-400 cursor-pointer active:opacity-50">
-              <Eye />
-            </span>
-          </Tooltip>
-          <Tooltip content="Edit user">
-            <span className="text-lg text-default-400 cursor-pointer active:opacity-50">
-              <Edit />
-            </span>
-          </Tooltip>
-          <Tooltip color="danger" content="Delete user">
-            <span className="text-lg text-danger cursor-pointer active:opacity-50">
-              <Trash2 />
-            </span>
-          </Tooltip>
+          {onView && (
+            <Tooltip content="Detalhes" onClick={() => onView(item)}>
+              <span className="text-lg text-default-400 cursor-pointer active:opacity-50">
+                <Eye className="text-blue-400" />
+              </span>
+            </Tooltip>
+          )}
+          {onEdit && (
+            <Tooltip content="Editar" onClick={() => onEdit(item)}>
+              <span className="text-lg text-default-400 cursor-pointer active:opacity-50">
+                <Edit
+                  className="text-yellow-400
+"
+                />
+              </span>
+            </Tooltip>
+          )}
+          {onDelete && (
+            <Tooltip color="danger" content="Deletar">
+              <span className="text-lg text-danger cursor-pointer active:opacity-50">
+                <Trash2 onClick={() => onDelete(item.id)} />
+              </span>
+            </Tooltip>
+          )}
         </div>
       );
     }
@@ -61,14 +81,12 @@ export default function DefaultTable({
 
     switch (columnKey) {
       case "price":
-        return (
-          <p className="text-sm">
-            {cellValue.toLocaleString("pt-BR", {
-              style: "currency",
-              currency: "BRL",
-            })}
-          </p>
-        );
+        const price = Number(cellValue).toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+
+        return <p className="text-sm">{price}</p>;
       case "status":
         return (
           <Chip
@@ -77,7 +95,7 @@ export default function DefaultTable({
             size="sm"
             variant="flat"
           >
-            {cellValue}
+            {testeStatus[cellValue]}
           </Chip>
         );
       default:

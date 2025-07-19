@@ -5,6 +5,7 @@ const loginExpSeconds = Number(process.env.LOGIN_EXPIRATION_SECONDS) || 86400;
 const loginCookieName = process.env.LOGIN_COOKIE_NAME || "loginSession";
 
 export async function createLoginSession(jwt: string) {
+  console.log("Creating login session with JWT:", jwt);
   const expiresAt = new Date(Date.now() + loginExpSeconds * 1000);
   const loginSession = jwt;
   const cookieStore = await cookies();

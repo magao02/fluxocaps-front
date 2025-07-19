@@ -1,6 +1,7 @@
-import 'server-only';
-import { getLoginSession } from '@/lib/login/manage-login';
-import { ApiRequest, apiRequest } from './api-request';
+import "server-only";
+import { ApiRequest, apiRequest } from "./api-request";
+
+import { getLoginSession } from "@/lib/login/manage-login";
 
 export async function authenticatedApiRequest<T>(
   path: string,
@@ -11,7 +12,7 @@ export async function authenticatedApiRequest<T>(
   if (!jwtToken) {
     return {
       success: false,
-      errors: ['Usuário não autenticado'],
+      errors: ["Usuário não autenticado"],
       status: 401,
     };
   }

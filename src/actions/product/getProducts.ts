@@ -2,6 +2,8 @@
 
 import { Product } from "../../../types/product";
 
+import { authenticatedApiRequest } from "@/utils/authenticated-api-request";
+
 type Filtros = {
   nome: string;
 };
@@ -14,27 +16,19 @@ export async function getProducts(formData: Filtros): Promise<Product[]> {
 
   // if (!res.ok) throw new Error("Erro ao buscar vendas");
 
-  //return res.json();
-  return [
-    {
-      id: 1,
-      name: "Product A",
-      price: 29.99,
+  const sellResponse = await authenticatedApiRequest<Product[]>("/produtos", {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
     },
-    {
-      id: 2,
-      name: "Product B",
-      price: 49.99,
-    },
-    {
-      id: 3,
-      name: "Product C",
-      price: 19.99,
-    },
-    {
-      id: 4,
-      name: "Product D",
-      price: 39.99,
-    },
-  ];
+  });
+
+  console.log("sellResponse", sellResponse);
+
+  if (!sellResponse.success) {
+    return [];
+  }
+  const data: Product[] = sellResponse.data;
+
+  return data;
 }

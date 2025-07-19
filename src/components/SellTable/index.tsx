@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 
 import { Sell } from "../../../types/sell";
 
@@ -8,10 +9,10 @@ import DefaultTable from "@/components/DefaultTable";
 import { useFiltroStore } from "@/stores/sellsFilters-store";
 import { getSells } from "@/actions/sell/getSells";
 const columns = [
-  { name: "NAME", uid: "name" },
-  { name: "PRICE", uid: "price" },
+  { name: "NAME", uid: "client" },
+  { name: "PREÇO", uid: "price" },
   { name: "STATUS", uid: "status" },
-  { name: "ACTIONS", uid: "actions" },
+  { name: "AÇÕES", uid: "actions" },
 ];
 
 export default function SellTable() {
@@ -26,9 +27,15 @@ export default function SellTable() {
       try {
         const produtos = await getSells(filtros);
 
+        toast.dismiss();
+        if (produtos.length === 0) {
+          toast.info("Nenhum produto encontrado com os filtros aplicados.");
+        }
+
         setDados(produtos);
       } catch (e) {
-        console.error("Erro ao buscar produtos", e);
+        setDados([]);
+        toast.error("Erro ao buscar vendas. Tente novamente mais tarde.");
       } finally {
         setLoading(false);
       }

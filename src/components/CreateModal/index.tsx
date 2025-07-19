@@ -1,57 +1,38 @@
 "use client";
 
 import { Button } from "@heroui/button";
-import {
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-} from "@heroui/modal";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
 interface ModalButtonProps {
-  Form: React.ComponentType<{ onSuccess: () => void }>;
+  ModalComponent: React.ComponentType<{
+    onSuccess: () => void;
+    isOpen: boolean;
+    setIsOpen: (isOpen: boolean) => void;
+  }>;
   label: string;
 }
 
-export default function NovaVendaButton({ Form, label }: ModalButtonProps) {
+export default function NovaVendaButton({
+  ModalComponent,
+  label,
+}: ModalButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
+
+  const onSucess = () => {
+    setIsOpen(false);
+  };
 
   return (
     <>
       <Button color="primary" onPress={() => setIsOpen(true)}>
         <Plus /> {label}
       </Button>
-      <Modal isOpen={isOpen} onOpenChange={setIsOpen}>
-        <ModalContent className="max-w-3xl">
-          <ModalHeader>{label}</ModalHeader>
-          <ModalBody className="p-4 min-w-3/4 ">
-            <Form onSuccess={() => setIsOpen(false)} />
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              color="danger"
-              variant="light"
-              onPress={() => setIsOpen(false)}
-            >
-              Cancelar
-            </Button>
-            <Button
-              color="primary"
-              onPress={() => {
-                // Dispara o submit do form via DOM
-                const form = document.querySelector("form");
-
-                if (form) form.requestSubmit();
-              }}
-            >
-              Salvar
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+      <ModalComponent
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        onSuccess={onSucess}
+      />
     </>
   );
 }
