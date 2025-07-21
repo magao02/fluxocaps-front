@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Input } from "@heroui/input";
 import { Button } from "@heroui/button";
 import { toast } from "react-toastify";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Select, SelectItem } from "@heroui/select";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,20 +17,22 @@ import {
 } from "@heroui/modal";
 
 import DefaultTable from "../DefaultTable";
-import { Product } from "../../../types/product";
+import { Product } from "../../types/product";
 
 import { getProducts } from "@/actions/product/getProducts";
 import { sellSchema } from "@/schemas/sell.schema";
+import {
+  PaymentStatus,
+  OrderStatus,
+  DeliveryCompany,
+  PaymentStatusLabels,
+  OrderStatusLabels,
+  DeliveryCompanyLabels,
+  ProductForm,
+} from "@/types/sell";
 import { createSell } from "@/actions/sell/createSell";
 
 type SellFormData = z.infer<typeof sellSchema>;
-
-type ProductForm = {
-  id: string;
-  quantity: number;
-  price: number;
-  name: string;
-};
 
 export default function SellForm({
   onSuccess,
@@ -41,13 +43,29 @@ export default function SellForm({
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 }) {
+  const formatPhoneNumber = (value: string) => {
+    // Remove todos os caracteres não numéricos
+    const cleanValue = value.replace(/\D/g, "");
+
+    // Aplica a formatação baseada no tamanho
+    if (cleanValue.length <= 10) {
+      // Formato: (xx) xxxx-xxxx
+      return cleanValue
+        .replace(/(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{4})(\d)/, "$1-$2");
+    } else {
+      // Formato: (xx) xxxxx-xxxx
+      return cleanValue
+        .replace(/(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{5})(\d)/, "$1-$2");
+    }
+  };
   const [step, setStep] = useState(1);
   const {
     register,
     handleSubmit,
-
+    control,
     formState: { errors, isValid },
-
     reset,
   } = useForm<SellFormData>({
     resolver: zodResolver(sellSchema),
@@ -64,6 +82,23 @@ export default function SellForm({
   const [productPrice, setProductPrice] = useState(0);
   const [productQuantity, setProductQuantity] = useState(1);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  const paymentStatusOptions = Object.values(PaymentStatus).map((status) => ({
+    id: status,
+    name: PaymentStatusLabels[status],
+  }));
+
+  const orderStatusOptions = Object.values(OrderStatus).map((status) => ({
+    id: status,
+    name: OrderStatusLabels[status],
+  }));
+
+  const deliveryCompanyOptions = Object.values(DeliveryCompany).map(
+    (company) => ({
+      id: company,
+      name: DeliveryCompanyLabels[company],
+    }),
+  );
 
   useEffect(() => {
     async function fetchProducts() {
@@ -140,12 +175,16 @@ export default function SellForm({
         0,
       );
 
+      console.log("Dados da venda:", {
+        ...data,
+        price: totalPrice,
+        products,
+      });
+
       await createSell({
         ...data,
         price: totalPrice,
         products,
-        deliveryStatus: "",
-        deliveryTracking: "",
       });
 
       toast.success("Venda criada com sucesso!");
@@ -187,77 +226,179 @@ export default function SellForm({
           <form onSubmit={handleSubmit(step === 1 ? handleStepOne : onSubmit)}>
             {step === 1 && (
               <div className="flex flex-col gap-4">
-                <Input
-                  {...register("client")}
-                  isRequired
-                  errorMessage={errors.client?.message}
-                  isInvalid={!!errors.client}
-                  label="Pedido"
-                />
-                <Input
-                  {...register("date")}
-                  isRequired
-                  errorMessage={errors.date?.message}
-                  isInvalid={!!errors.date}
-                  label="Data"
-                  type="date"
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    {...register("pedido")}
+                    isRequired
+                    errorMessage={errors.pedido?.message}
+                    isInvalid={!!errors.pedido}
+                    label="Pedido"
+                  />
+                  <Input
+                    {...register("date")}
+                    isRequired
+                    errorMessage={errors.date?.message}
+                    isInvalid={!!errors.date}
+                    label="Data"
+                    type="date"
+                  />
+                </div>
 
-                <Input
-                  {...register("status")}
-                  isRequired
-                  errorMessage={errors.status?.message}
-                  isInvalid={!!errors.status}
-                  label="Status"
-                />
-                <Input
-                  {...register("paymentMethod")}
-                  isRequired
-                  errorMessage={errors.paymentMethod?.message}
-                  isInvalid={!!errors.paymentMethod}
-                  label="Método de Pagamento"
-                />
+                <Controller
+                  control={control}
+                  name="status"
+                  render={({ field: { onChange, value } }) => (
+                    <Select
+                      isRequired
+                      errorMessage={errors.status?.message}
+                      isInvalid={!!errors.status}
+                      items={orderStatusOptions}
+                      label="Status"
+                      placeholder="Selecione o status do pedido"
+                      selectedKeys={value ? [value] : []}
+                      onSelectionChange={(keys) => {
+                        const selectedKey = Array.from(keys)[0] as OrderStatus;
 
-                <Input
-                  {...register("paymentStatus")}
-                  isRequired
-                  errorMessage={errors.paymentStatus?.message}
-                  isInvalid={!!errors.paymentStatus}
-                  label="Status do Pagamento"
+                        onChange(selectedKey);
+                      }}
+                    >
+                      {(option) => (
+                        <SelectItem key={option.id}>{option.name}</SelectItem>
+                      )}
+                    </Select>
+                  )}
                 />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    {...register("paymentMethod")}
+                    isRequired
+                    errorMessage={errors.paymentMethod?.message}
+                    isInvalid={!!errors.paymentMethod}
+                    label="Método de Pagamento"
+                  />
 
-                <Input
-                  {...register("cliente")}
-                  isRequired
-                  errorMessage={errors.cliente?.message}
-                  isInvalid={!!errors.cliente}
-                  label="Nome do Cliente"
-                />
+                  <Controller
+                    control={control}
+                    name="paymentStatus"
+                    render={({ field: { onChange, value } }) => (
+                      <Select
+                        isRequired
+                        errorMessage={errors.paymentStatus?.message}
+                        isInvalid={!!errors.paymentStatus}
+                        items={paymentStatusOptions}
+                        label="Status do Pagamento"
+                        placeholder="Selecione o status do pagamento"
+                        selectedKeys={value ? [value] : []}
+                        onSelectionChange={(keys) => {
+                          const selectedKey = Array.from(
+                            keys,
+                          )[0] as PaymentStatus;
 
-                <Input
-                  {...register("numero")}
-                  isRequired
-                  errorMessage={errors.numero?.message}
-                  isInvalid={!!errors.numero}
-                  label="Número do Cliente"
-                />
+                          onChange(selectedKey);
+                        }}
+                      >
+                        {(option) => (
+                          <SelectItem key={option.id}>{option.name}</SelectItem>
+                        )}
+                      </Select>
+                    )}
+                  />
+                </div>
 
-                <Input
-                  {...register("deliveryAddress")}
-                  isRequired
-                  errorMessage={errors.deliveryAddress?.message}
-                  isInvalid={!!errors.deliveryAddress}
-                  label="Endereço de Entrega"
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    {...register("cliente")}
+                    isRequired
+                    errorMessage={errors.cliente?.message}
+                    isInvalid={!!errors.cliente}
+                    label="Nome do Cliente"
+                  />
 
-                <Input
-                  {...register("deliveryDate")}
-                  isRequired
-                  errorMessage={errors.deliveryDate?.message}
-                  isInvalid={!!errors.deliveryDate}
-                  label="Data da Entrega"
-                  type="date"
-                />
+                  <Controller
+                    control={control}
+                    name="numero"
+                    render={({ field: { onChange, value } }) => (
+                      <Input
+                        isRequired
+                        errorMessage={errors.numero?.message}
+                        isInvalid={!!errors.numero}
+                        label="Telefone do Cliente"
+                        maxLength={15}
+                        placeholder="(11) 99999-9999"
+                        startContent={
+                          <div className="pointer-events-none flex items-center">
+                            <span className="text-default-400 text-small">
+                              📞
+                            </span>
+                          </div>
+                        }
+                        value={value || ""}
+                        onChange={(e) => {
+                          const formattedValue = formatPhoneNumber(
+                            e.target.value,
+                          );
+
+                          onChange(formattedValue);
+                        }}
+                      />
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Controller
+                    control={control}
+                    name="deliveryCompany"
+                    render={({ field: { onChange, value } }) => (
+                      <Select
+                        isRequired
+                        errorMessage={errors.deliveryCompany?.message}
+                        isInvalid={!!errors.deliveryCompany}
+                        items={deliveryCompanyOptions}
+                        label="Empresa de Entrega"
+                        placeholder="Selecione a empresa de entrega"
+                        selectedKeys={value ? [value] : []}
+                        onSelectionChange={(keys) => {
+                          const selectedKey = Array.from(
+                            keys,
+                          )[0] as DeliveryCompany;
+
+                          onChange(selectedKey);
+                        }}
+                      >
+                        {(option) => (
+                          <SelectItem key={option.id}>{option.name}</SelectItem>
+                        )}
+                      </Select>
+                    )}
+                  />
+
+                  <Input
+                    {...register("trackingCode")}
+                    errorMessage={errors.trackingCode?.message}
+                    isInvalid={!!errors.trackingCode}
+                    label="Código de Rastreio"
+                    placeholder="Digite o código de rastreio (opcional)"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Input
+                    {...register("deliveryAddress")}
+                    errorMessage={errors.deliveryAddress?.message}
+                    isInvalid={!!errors.deliveryAddress}
+                    label="Endereço de Entrega"
+                  />
+
+                  <Input
+                    {...register("deliveryDate")}
+                    errorMessage={errors.deliveryDate?.message}
+                    isInvalid={!!errors.deliveryDate}
+                    label="Data da Entrega"
+                    type="date"
+                  />
+                </div>
+                <div />
               </div>
             )}
 

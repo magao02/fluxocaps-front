@@ -15,18 +15,6 @@ import CreateModal from "../CreateModal";
 import SellCreateForm from "../SellCreateForm";
 
 import { useFiltroStore } from "@/stores/sellsFilters-store";
-const teste = [
-  {
-    id: "10",
-    name: "Carregando...",
-    price: 0,
-  },
-  {
-    id: "22",
-    name: "Carregando...",
-    price: 20,
-  },
-];
 
 export default function SellFilterForm() {
   const { filtros, setFiltros } = useFiltroStore();

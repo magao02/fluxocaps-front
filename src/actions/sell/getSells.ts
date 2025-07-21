@@ -1,6 +1,6 @@
 "use server";
 
-import { Sell } from "../../../types/sell";
+import { Sell } from "../../types/sell";
 
 import { authenticatedApiRequest } from "@/utils/authenticated-api-request";
 

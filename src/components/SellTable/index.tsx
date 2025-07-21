@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-import { Sell } from "../../../types/sell";
+import { Sell } from "../../types/sell";
 
 import DefaultTable from "@/components/DefaultTable";
 import { useFiltroStore } from "@/stores/sellsFilters-store";

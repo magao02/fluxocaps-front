@@ -1,24 +1,18 @@
 "use server";
-export async function createSell(sell: {
-  client: string;
-  price: number;
-  date: string;
-  status: string;
-  products: { id: string; quantity: number }[];
-  paymentMethod: string;
-  paymentStatus: string;
-  deliveryStatus: string;
-  deliveryDate: string;
-  deliveryAddress: string;
-  deliveryTracking: string;
-}) {
-  const res = await fetch("http://localhost:3000/api/vendas", {
+
+import { SellFormData } from "@/types/sell";
+import { authenticatedApiRequest } from "@/utils/authenticated-api-request";
+
+export async function createSell(sell: SellFormData) {
+  const res = await authenticatedApiRequest("/vendas", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(sell),
   });
 
-  if (!res.ok) throw new Error("Erro ao criar venda");
+  console.log("Response from createSell:", res);
 
-  return res.json();
+  if (!res.success) throw new Error("Erro ao criar venda");
+
+  return res.data;
 }
