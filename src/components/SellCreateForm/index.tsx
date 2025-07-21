@@ -104,7 +104,7 @@ export default function SellForm({
     async function fetchProducts() {
       try {
         debugger;
-        const fetchedProducts = await getProducts({ nome: "" });
+        const fetchedProducts = await getProducts();
 
         setProductsList(fetchedProducts);
       } catch (error) {

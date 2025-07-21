@@ -27,7 +27,7 @@ export default function ProductTable() {
     const fetch = async () => {
       setLoading(true);
       try {
-        const produtos = await getProducts(filtros);
+        const produtos = await getProducts();
 
         toast.dismiss();
         if (produtos.length === 0) {
