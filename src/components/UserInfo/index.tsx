@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useAuthStore } from '@/stores/auth-store';
+import { User2Icon } from "lucide-react";
 
-import { User2Icon } from 'lucide-react';
+import { useAuthStore } from "@/stores/auth-store";
 
 export function UserInfo() {
   const user = useAuthStore((s) => s.user);

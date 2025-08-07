@@ -1,4 +1,5 @@
 "use client";
+
 import React from "react";
 import {
   Table,
@@ -26,7 +27,7 @@ export interface DefaultTableProps {
   onDelete?: (item: any) => void;
 }
 
-const statusColorMap = {
+const statusColorMap: Record<string, "default" | "success" | "danger" | "warning" | "primary" | "secondary" | undefined> = {
   completed: "success",
   canceled: "danger",
   pending: "warning",
@@ -45,7 +46,7 @@ export default function DefaultTable({
   onEdit,
   onDelete,
 }: DefaultTableProps) {
-  const renderCell = React.useCallback((item: any, columnKey: any) => {
+  const renderCell = React.useCallback((item: any, columnKey: string) => {
     if (columnKey === "actions") {
       return (
         <div className="relative flex items-end gap-2">
@@ -91,11 +92,11 @@ export default function DefaultTable({
         return (
           <Chip
             className="capitalize"
-            color={statusColorMap[item.status]}
+            color={statusColorMap[item.status as keyof typeof statusColorMap]}
             size="sm"
             variant="flat"
           >
-            {testeStatus[cellValue]}
+            {testeStatus[cellValue as keyof typeof testeStatus]}
           </Chip>
         );
       default:

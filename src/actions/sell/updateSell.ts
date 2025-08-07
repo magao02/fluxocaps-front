@@ -13,7 +13,7 @@ export async function updateSell(
     deliveryDate?: string;
     deliveryAddress?: string;
     deliveryTracking?: string;
-  },
+  }
 ) {
   const res = await fetch(`http://localhost:3000/api/vendas/${id}`, {
     method: "PUT",

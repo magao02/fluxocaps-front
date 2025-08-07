@@ -1,5 +1,10 @@
 import { LoginForm } from "@/components/LoginForm";
+import { Suspense } from "react";
 
 export default async function AdminLoginPage() {
-  return <LoginForm />;
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  )
 }

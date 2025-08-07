@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { useAuthStore } from '@/stores/auth-store';
+import { useEffect } from "react";
+
+import { useAuthStore } from "@/stores/auth-store";
 
 export function useAuthUser() {
   const user = useAuthStore.getState().user;
@@ -10,21 +11,19 @@ export function useAuthUser() {
   const setError = useAuthStore.getState().setError;
 
   useEffect(() => {
-    
     if (isAuthenticated || loading || user) return;
 
     setLoading(true);
-    fetch('/api/me', { credentials: 'include' })
+    fetch("/api/me", { credentials: "include" })
       .then(async (res) => {
-        
         if (res.ok) {
           const user = await res.json();
+
           setUser(user);
         } else {
-          setError('Não autenticado');
+          setError("Não autenticado");
         }
       })
-      .catch(() => setError('Erro ao buscar usuário'));
-    // eslint-disable-next-line
+      .catch(() => setError("Erro ao buscar usuário"));
   }, []);
 }

@@ -53,7 +53,7 @@ export function LoginForm() {
     <div
       className={clsx(
         "flex items-center justify-center",
-        "text-center max-w-sm mt-16 mb-32 mx-auto",
+        "text-center max-w-sm mt-16 mb-32 mx-auto"
       )}
     >
       <form action={action} className="flex-1 flex flex-col gap-6">

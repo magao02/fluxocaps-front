@@ -31,6 +31,7 @@ import {
   ProductForm,
 } from "@/types/sell";
 import { createSell } from "@/actions/sell/createSell";
+import { useSellsRefreshStore } from "@/stores/sellsRefresh-store";
 
 type SellFormData = z.infer<typeof sellSchema>;
 
@@ -72,6 +73,8 @@ export default function SellForm({
     mode: "onChange",
   });
 
+  const triggerRefresh = useSellsRefreshStore((s) => s.triggerRefresh);
+
   const [loading, setLoading] = useState(false);
 
   // Dados da venda
@@ -97,7 +100,7 @@ export default function SellForm({
     (company) => ({
       id: company,
       name: DeliveryCompanyLabels[company],
-    }),
+    })
   );
 
   useEffect(() => {
@@ -120,7 +123,7 @@ export default function SellForm({
   function handleAddProduct() {
     if (!selectedProduct || !selectedProduct.id || productQuantity < 1) {
       toast.warning(
-        "Selecione um produto válido e defina uma quantidade maior que zero.",
+        "Selecione um produto válido e defina uma quantidade maior que zero."
       );
 
       return;
@@ -129,7 +132,7 @@ export default function SellForm({
 
     if (productExists) {
       toast.warning(
-        "Produto já adicionado. Remova-o primeiro para adicionar novamente.",
+        "Produto já adicionado. Remova-o primeiro para adicionar novamente."
       );
 
       return;
@@ -172,20 +175,16 @@ export default function SellForm({
     try {
       const totalPrice = products.reduce(
         (acc, product) => acc + product.price * product.quantity,
-        0,
+        0
       );
-
-      console.log("Dados da venda:", {
-        ...data,
-        price: totalPrice,
-        products,
-      });
 
       await createSell({
         ...data,
         price: totalPrice,
         products,
       });
+
+      triggerRefresh();
 
       toast.success("Venda criada com sucesso!");
       reset();
@@ -215,7 +214,7 @@ export default function SellForm({
 
   const totalAmount = products.reduce(
     (acc, product) => acc + product.price * product.quantity,
-    0,
+    0
   );
 
   return (
@@ -291,7 +290,7 @@ export default function SellForm({
                         selectedKeys={value ? [value] : []}
                         onSelectionChange={(keys) => {
                           const selectedKey = Array.from(
-                            keys,
+                            keys
                           )[0] as PaymentStatus;
 
                           onChange(selectedKey);
@@ -335,7 +334,7 @@ export default function SellForm({
                         value={value || ""}
                         onChange={(e) => {
                           const formattedValue = formatPhoneNumber(
-                            e.target.value,
+                            e.target.value
                           );
 
                           onChange(formattedValue);
@@ -360,7 +359,7 @@ export default function SellForm({
                         selectedKeys={value ? [value] : []}
                         onSelectionChange={(keys) => {
                           const selectedKey = Array.from(
-                            keys,
+                            keys
                           )[0] as DeliveryCompany;
 
                           onChange(selectedKey);

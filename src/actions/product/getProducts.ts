@@ -4,9 +4,6 @@ import { Product } from "../../types/product";
 
 import { authenticatedApiRequest } from "@/utils/authenticated-api-request";
 
-type Filtros = {
-  nome: string;
-};
 export async function getProducts(): Promise<Product[]> {
   const sellResponse = await authenticatedApiRequest<Product[]>("/produtos", {
     method: "GET",

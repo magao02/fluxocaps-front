@@ -5,7 +5,7 @@ import { getLoginSession } from "@/lib/login/manage-login";
 
 export async function authenticatedApiRequest<T>(
   path: string,
-  options?: RequestInit,
+  options?: RequestInit
 ): Promise<ApiRequest<T>> {
   const jwtToken = await getLoginSession();
 

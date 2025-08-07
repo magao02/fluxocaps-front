@@ -10,8 +10,6 @@ export async function createSell(sell: SellFormData) {
     body: JSON.stringify(sell),
   });
 
-  console.log("Response from createSell:", res);
-
   if (!res.success) throw new Error("Erro ao criar venda");
 
   return res.data;

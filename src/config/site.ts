@@ -16,6 +16,10 @@ export const siteConfig = {
       label: "Vendas",
       href: "/vendas",
     },
+    {
+      label: "Dashboards",
+      href: "/dashboard",
+    },
   ],
   navMenuItems: [
     {

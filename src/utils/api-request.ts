@@ -16,7 +16,7 @@ export const apiUrl = process.env.API_URL || "http://localhost:4444/api/v1";
 
 export async function apiRequest<T>(
   path: string,
-  options?: RequestInit,
+  options?: RequestInit
 ): Promise<ApiRequest<T>> {
   const url = `${apiUrl}${path}`;
 

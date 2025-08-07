@@ -42,6 +42,8 @@ export async function loginAction(state: LoginActionState, formData: FormData) {
     },
   );
 
+  console.log("Login response:", loginResponse);
+
   if (!loginResponse.success) {
     return {
       email: formEmail,

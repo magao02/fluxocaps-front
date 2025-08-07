@@ -10,7 +10,7 @@ type Filtros = {
   datamax: string;
 };
 export async function getSells(formData: Filtros): Promise<Sell[]> {
-  const query = new URLSearchParams(formData).toString();
+  //onst query = new URLSearchParams(formData).toString();
 
   const sellResponse = await authenticatedApiRequest<Sell[]>("/vendas", {
     method: "GET",

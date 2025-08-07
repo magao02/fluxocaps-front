@@ -24,7 +24,7 @@ export default function SellFilterForm() {
     value:
       | RangeValue<CalendarDate | CalendarDateTime | ZonedDateTime>
       | undefined
-      | null,
+      | null
   ) => {
     setFiltros({
       datamin: value?.start?.toString() || "",
@@ -34,25 +34,7 @@ export default function SellFilterForm() {
 
   return (
     <div className="flex flex-col md:flex-row gap-4 p-4  rounded-lg">
-      <div className="flex max-w-wl flex-col">
-        <Input
-          aria-label="Nome do cliente"
-          className=" border-gray-300  max-w-xl flex flex-wrap md:flex-nowrap gap-4"
-          endContent={
-            <Search
-              className="text-gray-500 cursor-pointer hover:text-gray-700 transition-colors"
-              onClick={() => {
-                setFiltros({ nome });
-              }}
-            />
-          }
-          id="nome"
-          label="Nome do cliente"
-          type="text"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-        />
-      </div>
+      
       <DateRangePicker
         aria-label="Período da venda"
         className="max-w-xs"
